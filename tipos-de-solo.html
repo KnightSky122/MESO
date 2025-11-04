@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tipos de Solo — Geotec</title>
+<style>
+:root{
+  --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#8b949e;
+  --border:#30363d; --blue:#58a6ff; --space:16px; --radius:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,Segoe UI,Roboto,Arial}
+.wrap{max-width:960px;margin:0 auto;padding:24px var(--space)}
+.topnav{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+h1{margin:0 0 6px;font-size:clamp(18px,4.6vw,22px);line-height:1.2}
+p,li{color:var(--muted);line-height:1.65;font-size:clamp(13px,3.5vw,15px)}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-top:14px}
+h2{color:var(--blue);font-size:clamp(15px,3.8vw,17px);margin:0 0 8px}
+.btn{display:inline-block;margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--border);color:var(--ink);text-decoration:none;background:#0f172a;font-size:clamp(13px,3.4vw,14px)}
+.btn:hover{border-color:#3b4450}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.actions .btn{flex:1 1 160px;text-align:center}
+@media (max-width:420px){ .wrap{padding:20px 12px} .card{padding:14px} }
+.small{font-size:clamp(12px,3.2vw,14px);color:var(--muted)}
+.bullet{margin:6px 0 0 18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topnav">
+    <h1>Tipos de Solo — visão didática</h1>
+    <div class="actions">
+      <a class="btn" href="index.html">&laquo; Simulador</a>
+      <a class="btn" href="equacoes.html">Equações &raquo;</a>
+    </div>
+  </div>
+
+  <p>Resumo dos perfis usados no simulador. O recorte compara solos granulares (areias) e finos (argilas) com
+  Vt fixo e umidade típica para destacar diferenças de ρₙ, ρ_d, e, n e S.</p>
+
+  <div class="card">
+    <h2>Areia fofa (granular, pouca coesão)</h2>
+    <p>Alta fração de vazios, ρ_d menor e baixa umidade natural. Responde muito à compactação.</p>
+    <ul class="bullet">
+      <li>Preset: Vt=1,00 m³, ρs=2650 kg/m³, ρₙ≈1600 kg/m³, w≈5%.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Areia média compacta (granular densa)</h2>
+    <p>Índice de vazios menor que a areia fofa, ρ_d maior. Drenante e pouco sensível à variação de água.</p>
+    <ul class="bullet">
+      <li>Preset: Vt=1,00 m³, ρs=2650 kg/m³, ρₙ≈1900 kg/m³, w≈6%.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Argila mole (fina, alta plasticidade)</h2>
+    <p>Alto teor de umidade e compressibilidade. Grau de saturação elevado; grande variação volumétrica.</p>
+    <ul class="bullet">
+      <li>Preset: Vt=1,00 m³, ρs=2680 kg/m³, ρₙ≈1650 kg/m³, w≈40%.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Argila média a rígida (fina, menor compressibilidade)</h2>
+    <p>Estrutura mais estável que a argila mole; e menor e ρ_d maior; S normalmente alto.</p>
+    <ul class="bullet">
+      <li>Preset: Vt=1,00 m³, ρs=2680 kg/m³, ρₙ≈1850 kg/m³, w≈25%.</li>
+    </ul>
+  </div>
+
+  <div class="actions" style="margin-top:14px">
+    <a class="btn" href="index.html">&laquo; Voltar ao simulador</a>
+    <a class="btn" href="equacoes.html">Entenda as equações &raquo;</a>
+  </div>
+</div>
+</body>
+</html>

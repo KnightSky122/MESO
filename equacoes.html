@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Equações — Geotec</title>
+<style>
+:root{
+  --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#8b949e;
+  --border:#30363d; --blue:#58a6ff; --space:16px; --radius:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,Segoe UI,Roboto,Arial}
+.wrap{max-width:960px;margin:0 auto;padding:24px var(--space)}
+.topnav{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+h1{margin:0 0 6px;font-size:clamp(18px,4.6vw,22px);line-height:1.2}
+p,li{color:var(--muted);line-height:1.65;font-size:clamp(13px,3.5vw,15px)}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-top:14px}
+h2{color:var(--blue);font-size:clamp(15px,3.8vw,17px);margin:0 0 8px}
+code{background:#0f172a;padding:2px 6px;border-radius:6px;border:1px solid #0b1220}
+ul{margin:8px 0 0 18px}
+.btn{display:inline-block;margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--border);color:var(--ink);text-decoration:none;background:#0f172a;font-size:clamp(13px,3.4vw,14px)}
+.btn:hover{border-color:#3b4450}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.actions .btn{flex:1 1 160px;text-align:center}
+@media (max-width:420px){ .wrap{padding:20px 12px} .card{padding:14px} }
+.small{font-size:clamp(12px,3.2vw,14px);color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topnav">
+    <h1>Equações e aplicação</h1>
+    <div class="actions">
+      <a class="btn" href="tipos-de-solo.html">&laquo; Tipos de solo</a>
+      <a class="btn" href="index.html">Simulador &raquo;</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Pipeline de cálculo</h2>
+    <ol>
+      <li>Dados: <code>Vt</code>, <code>Mt</code>, <code>w</code>, <code>ρs</code>, <code>ρw</code>.</li>
+      <li>Massas:
+        <ul>
+          <li><code>Ms = Mt / (1 + w)</code>, com <code>w</code> em fração (ex.: 8% → 0,08)</li>
+          <li><code>Mw = Mt − Ms</code></li>
+        </ul>
+      </li>
+      <li>Volumes:
+        <ul>
+          <li><code>Vs = Ms / ρs</code></li>
+          <li><code>Vw = Mw / ρw</code></li>
+          <li><code>Vv = Vt − Vs</code></li>
+        </ul>
+      </li>
+      <li>Índices:
+        <ul>
+          <li><code>e = Vv / Vs</code></li>
+          <li><code>n = e / (1 + e)</code></li>
+          <li><code>S = Vw / Vv</code> (limitado a 1)</li>
+        </ul>
+      </li>
+      <li>Densidades:
+        <ul>
+          <li><code>ρₙ = Mt / Vt</code></li>
+          <li><code>ρ_d = Ms / Vt</code></li>
+          <li><code>ρ_sat = (Ms + ρw·Vv) / Vt</code></li>
+        </ul>
+      </li>
+    </ol>
+    <p>As mesmas fórmulas são usadas no simulador e aparecem com substituições numéricas no painel “Processo”.</p>
+  </div>
+
+  <div class="card">
+    <h2>Exemplo orientado (areia fofa)</h2>
+    <p>Dados: Vt = 1,00 m³, ρs=2650 kg/m³, ρₙ=1600 kg/m³, w=5%, ρw=1000 kg/m³. Logo, Mt = ρₙ·Vt = 1600 kg.</p>
+    <ul>
+      <li>Ms = 1600 / (1 + 0,05) = 1523,8 kg</li>
+      <li>Mw = 1600 − 1523,8 = 76,2 kg</li>
+      <li>Vs = 1523,8 / 2650 = 0,575 m³</li>
+      <li>Vw = 76,2 / 1000 = 0,076 m³</li>
+      <li>Vv = 1,00 − 0,575 = 0,425 m³</li>
+      <li>e = 0,425 / 0,575 = 0,739</li>
+      <li>n = 0,739 / (1 + 0,739) = 0,425 = 42,5%</li>
+      <li>S = 0,076 / 0,425 = 0,179 = 17,9%</li>
+      <li>ρ_d = 1523,8 / 1,00 = 1523,8 kg/m³</li>
+      <li>ρ_sat = (1523,8 + 1000·0,425) / 1,00 = 1948,8 kg/m³</li>
+    </ul>
+    <p class="small">Comparação com argila mole (w=40%): Vw e S sobem; e tende a aumentar e ρ_d cai — padrão de solos finos.</p>
+  </div>
+
+  <div class="actions" style="margin-top:14px">
+    <a class="btn" href="tipos-de-solo.html">&laquo; Tipos de solo</a>
+    <a class="btn" href="index.html">Voltar ao simulador &raquo;</a>
+  </div>
+</div>
+</body>
+</html>

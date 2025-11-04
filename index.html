@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Geotec — Índices Físicos do Solo (presets + processo)</title>
+<style>
+:root{
+  --bg:#0d1117; --panel:#161b22; --ink:#e6edf3; --muted:#8b949e;
+  --border:#30363d; --ok:#3fb950; --blue:#58a6ff; --warn:#f0a54a;
+  --soil:#8b5e3c; --water:#3b82f6; --air:#cbd5e1;
+  --radius:14px; --space:16px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,Segoe UI,Roboto,Arial}
+
+/* topo */
+.header{max-width:1100px;margin:0 auto;padding:16px var(--space);display:flex;align-items:center;gap:12px;justify-content:space-between}
+.header h1{margin:0;font-size:clamp(16px,2.9vw,20px)}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{appearance:none;border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:10px 14px;border-radius:12px;cursor:pointer;font-size:clamp(13px,2.6vw,14px);text-decoration:none}
+.btn:hover{border-color:#3b4450}
+
+/* layout */
+.wrap{max-width:1100px;margin:0 auto;padding:0 var(--space) 28px;display:grid;gap:18px;grid-template-columns:minmax(260px,380px) 1fr}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.card h2{font-size:clamp(15px,2.8vw,16px);margin:0 0 10px;color:var(--blue);font-weight:600}
+label{display:block;margin:10px 0 6px;color:var(--muted);font-size:clamp(12px,2.5vw,14px)}
+select,input[type="number"]{width:100%;padding:14px 12px;border-radius:12px;background:#0d1117;border:1px solid var(--border);color:#e6edf3;font-size:clamp(14px,3.2vw,15px)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kv{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.06)}
+.k{color:var(--muted);font-size:clamp(12px,2.8vw,14px)}
+.v{color:var(--ok);font-weight:700;font-size:clamp(14px,3.4vw,15px)}
+.bar{height:clamp(10px,1.8vh,12px);background:#263041;border:1px solid var(--border);border-radius:999px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:var(--blue);width:0%}
+.warn{color:var(--warn);font-size:clamp(12px,2.8vw,14px);margin-top:8px;min-height:1.2em}
+.small{color:var(--muted);font-size:clamp(12px,2.8vw,14px);line-height:1.55}
+.grid-visual{display:grid;gap:14px}
+
+/* SVG */
+#vizWrap{display:flex;justify-content:center}
+#viz{width:100%;max-width:720px;aspect-ratio:460/380;height:auto;border-radius:12px;background:#0f172a;border:1px solid #0b1220}
+#viz.tight text{font-size:10px}
+#viz.xs text{font-size:9px}
+#viz .box{stroke:#3b4450;stroke-width:2;fill:#0f172a}
+#viz .soil{fill:var(--soil)} #viz .water{fill:var(--water)} #viz .air{fill:var(--air)}
+#viz text{font:12px Inter,system-ui,Segoe UI,Roboto;fill:#e5e7eb;paint-order:stroke;stroke:#111827;stroke-width:3px;stroke-linejoin:round}
+.dim{fill:none;stroke-width:2}
+.dim.soil{stroke:var(--soil)} .dim.water{stroke:var(--water)} .dim.air{stroke:#94a3b8}
+.dimLabel{font:11px Inter,system-ui,Segoe UI,Roboto;fill:#e5e7eb;paint-order:stroke;stroke:#111827;stroke-width:3px}
+.call{stroke:#e5e7eb;stroke-width:1.2;fill:none;opacity:.85} /* leader lines */
+.label-bg{paint-order:stroke;stroke:#111827;stroke-width:4px} /* contorno p/ legibilidade */
+
+/* responsivo */
+@media (max-width:1024px){ .wrap{grid-template-columns:1fr} }
+@media (max-width:560px){ .row{grid-template-columns:1fr} .actions .btn{flex:1 1 48%} }
+@media (max-width:400px){ .actions .btn{flex:1 1 100%} .card{padding:14px} }
+details summary{cursor:pointer;user-select:none;list-style:none;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#0f172a;color:var(--ink);font-size:clamp(13px,3vw,14px)}
+details summary::-webkit-details-marker{display:none}
+details[open] summary{border-bottom-left-radius:0;border-bottom-right-radius:0}
+details .panel{border:1px solid var(--border);border-top:none;border-bottom-left-radius:10px;border-bottom-right-radius:10px;padding:12px}
+
+/* --- microanimações educativas --- */
+@media (prefers-reduced-motion: no-preference) {
+  .bar > i { transition: width 320ms ease-in-out; } /* barras n / S */
+}
+</style>
+</head>
+<body>
+<header class="header">
+  <h1>Geotec — Índices Físicos do Solo (presets)</h1>
+  <div class="actions">
+    <a class="btn" href="tipos-de-solo.html">Tipos de solo »</a>
+    <a class="btn" href="equacoes.html">Equações »</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <h2>Entradas</h2>
+    <label>Tipo de solo (pré-definição)
+      <select id="preset">
+        <option value="areia_fofa">Areia fofa (granular)</option>
+        <option value="areia_compacta">Areia média compacta</option>
+        <option value="argila_mole">Argila mole (fina)</option>
+        <option value="argila_media">Argila média a rígida</option>
+      </select>
+    </label>
+    <div class="kv" style="margin-top:8px"><span class="k">Volume total Vt (m³)</span><span id="Vt_txt" class="v">—</span></div>
+    <div class="row">
+      <label>Massa total Mt (kg) — calculada <input id="Mt" type="number" readonly></label>
+      <label>Umidade w (%) — do preset <input id="w" type="number" readonly></label>
+    </div>
+    <div class="row">
+      <label>ρs (kg/m³) — do preset <input id="rhos" type="number" readonly></label>
+      <label>ρw (kg/m³) <input id="rhow" type="number" readonly></label>
+    </div>
+    <div class="small" id="presetInfo"></div>
+  </section>
+
+  <section class="card" style="position:relative">
+    <h2>Visual e Resultados</h2>
+    <label class="small" style="display:flex;gap:10px;align-items:center;margin-bottom:6px">
+      <input id="zoomToggle" type="checkbox" checked>
+      Usar Auto-zoom (recom.) — camadas sempre visíveis. Desmarque para escala proporcional ao Vt.
+    </label>
+
+    <div class="grid-visual">
+      <div id="vizWrap">
+        <svg id="viz" viewBox="0 0 460 380" xmlns="http://www.w3.org/2000/svg" aria-label="Diagrama de camadas do solo">
+          <defs>
+            <marker id="arrowSoil" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="var(--soil)"/></marker>
+            <marker id="arrowWater" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="var(--water)"/></marker>
+            <marker id="arrowAir" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#94a3b8"/></marker>
+          </defs>
+
+          <!-- Caixa + camadas -->
+          <rect class="box" x="80" y="20" width="300" height="340" rx="4" ry="4"/>
+          <rect class="soil"  id="soilRect"  x="80" y="360" width="300" height="0"/>
+          <rect class="water" id="waterRect" x="80" y="360" width="300" height="0"/>
+          <rect class="air"   id="airRect"   x="80" y="360" width="300" height="0"/>
+
+          <!-- Rótulos (com contorno) -->
+          <text id="labelVs" class="label-bg" x="230" y="355" text-anchor="middle"></text>
+          <text id="labelVw" class="label-bg" x="230" y="355" text-anchor="middle"></text>
+          <text id="labelVa" class="label-bg" x="230" y="355" text-anchor="middle"></text>
+
+          <!-- Leaders (linhas-guia) quando rótulo vai para fora -->
+          <line id="callVs" class="call" x1="0" y1="0" x2="0" y2="0" style="display:none"/>
+          <line id="callVw" class="call" x1="0" y1="0" x2="0" y2="0" style="display:none"/>
+          <line id="callVa" class="call" x1="0" y1="0" x2="0" y2="0" style="display:none"/>
+
+          <!-- Título lateral -->
+          <g id="titleVv" transform="translate(392,190) rotate(-90)"><text text-anchor="middle">Vv (vazios totais)</text></g>
+
+          <!-- Cotas externas SEMPRE -->
+          <line id="dimSoil"  class="dim soil"  x1="420" y1="360" x2="420" y2="360" marker-start="url(#arrowSoil)"  marker-end="url(#arrowSoil)"/>
+          <line id="dimWater" class="dim water" x1="434" y1="360" x2="434" y2="360" marker-start="url(#arrowWater)" marker-end="url(#arrowWater)"/>
+          <line id="dimAir"   class="dim air"   x1="448" y1="360" x2="448" y2="360" marker-start="url(#arrowAir)"   marker-end="url(#arrowAir)"/>
+          <text id="dimSoilTxt"  class="dimLabel" x="420" y="360" text-anchor="middle">hₛ</text>
+          <text id="dimWaterTxt" class="dimLabel" x="434" y="360" text-anchor="middle">h_w</text>
+          <text id="dimAirTxt"   class="dimLabel" x="448" y="360" text-anchor="middle">hₐ</text>
+        </svg>
+      </div>
+
+      <div>
+        <div class="kv"><span class="k">ρₙ (kg/m³)</span><span id="rho_n" class="v">—</span></div>
+        <div class="kv"><span class="k">ρ_d (kg/m³)</span><span id="rho_d" class="v">—</span></div>
+        <div class="kv"><span class="k">ρ_sat (kg/m³)</span><span id="rho_sat" class="v">—</span></div>
+        <div class="kv"><span class="k">e (índice de vazios)</span><span id="e" class="v">—</span></div>
+        <div class="kv"><span class="k">n (porosidade)</span><span id="n_txt" class="v">—</span></div>
+        <div class="bar"><i id="bar_n"></i></div>
+        <div class="kv"><span class="k">S (grau de saturação)</span><span id="S_txt" class="v">—</span></div>
+        <div class="bar"><i id="bar_S" style="background:linear-gradient(90deg,#3b82f6,#22d3ee)"></i></div>
+        <div id="msg" class="warn" aria-live="polite"></div>
+
+        <details id="procWrap" style="margin-top:12px">
+          <summary>Processo (equações e substituições)</summary>
+          <div class="panel">
+            <div id="proc" class="small"></div>
+            <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+              <a class="btn" href="tipos-de-solo.html">Tipos de solo »</a>
+              <a class="btn" href="equacoes.html">Equações »</a>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ===== presets ===== */
+const PRESETS = {
+  areia_fofa:{nome:"Areia fofa (granular, pouca coesão)",Vt:1, rhos:2650,rhow:1000,rho_n:1600,w:5,  nota:"Granular pouco compacta; alta fração de vazios."},
+  areia_compacta:{nome:"Areia média compacta (granular densa)",Vt:1, rhos:2650,rhow:1000,rho_n:1900,w:6,  nota:"Granular densa; menor e, maior ρd."},
+  argila_mole:{nome:"Argila mole (fina, alta plasticidade)",    Vt:1, rhos:2680,rhow:1000,rho_n:1650,w:40, nota:"Fina e plástica; alta umidade e compressibilidade."},
+  argila_media:{nome:"Argila média a rígida (fina, menor compressibilidade)",Vt:1,rhos:2680,rhow:1000,rho_n:1850,w:25,nota:"Fina; menor e que argila mole; ρd maior."}
+};
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const fmt=(x,d=2)=>isFinite(x)?x.toFixed(d):"—";
+function setInputNumber(id,v,fd=1){ $(id).value=Number(v).toLocaleString('pt-BR',{maximumFractionDigits:fd,useGrouping:false}); }
+
+/* ===== núcleo de cálculo ===== */
+function calcIndices({Vt,Mt,w,rhos,rhow}){
+  if(!(Vt>0&&Mt>0&&rhos>0&&rhow>0)) return null;
+  const W=w/100, Ms=Mt/(1+W), Mw=Mt-Ms, Vs=Ms/rhos, Vw=Mw/rhow, Vv=Math.max(Vt-Vs,0);
+  const e=(Vs>0)?Vv/Vs:NaN, n=isFinite(e)?e/(1+e):NaN, S=(Vv>0)?Math.min(Vw/Vv,1):0;
+  const rho_n=Mt/Vt, rho_d=Ms/Vt, rho_sat=(Ms+rhow*Vv)/Vt;
+  return {Ms,Mw,Vs,Vw,Vv,e,n,S,rho_n,rho_d,rho_sat};
+}
+
+/* ===== microanimações (simples, sem libs) ===== */
+const REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ANIM_DUR = 360; // ms
+const lerp = (a,b,t)=>a+(b-a)*t;
+function readAttr(el,name,fallback){ const v=parseFloat(el.getAttribute(name)); return Number.isFinite(v)?v:fallback; }
+function animateAttr(el,name,target,dur=ANIM_DUR){
+  if(!el) return;
+  if(REDUCE_MOTION){ el.setAttribute(name,target); return; }
+  const from = readAttr(el,name,target);
+  if(Math.abs(from-target) < 0.5){ el.setAttribute(name,target); return; }
+  const start = performance.now();
+  function step(now){
+    const t=Math.min(1,(now-start)/dur);
+    el.setAttribute(name, lerp(from,target,t));
+    if(t<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+function animateRect(el,y,h){ animateAttr(el,'y',y); animateAttr(el,'height',h); }
+function animateLine(el,y1,y2){ animateAttr(el,'y1',y1); animateAttr(el,'y2',y2); }
+
+/* ===== rótulos adaptativos (dentro/fora com leader) ===== */
+function placeLabel(layer, labelEl, callEl, box, yTop, h, text){
+  const MIN_INSIDE = 18; // px
+  const OUT_GAP = 10;
+  labelEl.textContent = text;
+  const cx = box.x + box.w/2;
+  if(h >= MIN_INSIDE){
+    labelEl.setAttribute("x", cx);
+    labelEl.setAttribute("y", yTop + h/2 + 4);
+    callEl.style.display = "none";
+  }else{
+    const lx = box.x + box.w + 32;
+    const ly = yTop + Math.max(h/2, 6);
+    labelEl.setAttribute("x", lx);
+    labelEl.setAttribute("y", ly + 3);
+    callEl.style.display = "block";
+    callEl.setAttribute("x1", box.x + box.w - 2);
+    callEl.setAttribute("y1", ly);
+    callEl.setAttribute("x2", lx - OUT_GAP);
+    callEl.setAttribute("y2", ly);
+  }
+}
+
+/* ===== UI ===== */
+["preset","zoomToggle"].forEach(id=>$(id).addEventListener("input",updateAll));
+
+function loadPreset(){
+  const p=PRESETS[$("preset").value], Vt=p.Vt, Mt=p.rho_n*Vt;
+  setInputNumber("w",p.w,1); setInputNumber("rhos",p.rhos,0); setInputNumber("rhow",p.rhow,0); setInputNumber("Mt",Mt,1);
+  $("Vt_txt").textContent=Vt.toFixed(2);
+  $("presetInfo").textContent=`${p.nome} — Vt=${Vt.toFixed(2)} m³, ρn≈${p.rho_n} kg/m³, w≈${p.w}% • ${p.nota}`;
+}
+
+function renderProcess(p,d,r){
+  const W=d.w/100;
+  $("proc").innerHTML = `
+    <div><b>Dados</b>: Vt=${p.Vt.toFixed(2)} m³, Mt=${fmt(d.Mt,1)} kg, w=${fmt(d.w,1)}%, ρs=${d.rhos} kg/m³, ρw=${d.rhow} kg/m³.</div>
+    <div>Ms = Mt/(1+w) = ${fmt(d.Mt,1)}/(1+${W.toFixed(2)}) = <b>${fmt(r.Ms,1)} kg</b></div>
+    <div>Mw = Mt − Ms = ${fmt(d.Mt,1)} − ${fmt(r.Ms,1)} = <b>${fmt(r.Mw,1)} kg</b></div>
+    <div>Vs = Ms/ρs = ${fmt(r.Ms,1)}/${d.rhos} = <b>${fmt(r.Vs,3)} m³</b></div>
+    <div>Vw = Mw/ρw = ${fmt(r.Mw,1)}/${d.rhow} = <b>${fmt(r.Vw,3)} m³</b></div>
+    <div>Vv = Vt − Vs = ${p.Vt.toFixed(2)} − ${fmt(r.Vs,3)} = <b>${fmt(r.Vv,3)} m³</b></div>
+    <div>e = Vv/Vs = ${fmt(r.Vv,3)}/${fmt(r.Vs,3)} = <b>${fmt(r.e,3)}</b></div>
+    <div>n = e/(1+e) = ${fmt(r.e,3)}/(1+${fmt(r.e,3)}) = <b>${(r.n*100).toFixed(1)}%</b></div>
+    <div>S = Vw/Vv = ${fmt(r.Vw,3)}/${fmt(r.Vv,3)} = <b>${(r.S*100).toFixed(1)}%</b></div>
+    <div>ρₙ = Mt/Vt = ${fmt(d.Mt,1)}/${p.Vt.toFixed(2)} = <b>${fmt(r.rho_n,1)} kg/m³</b></div>
+    <div>ρ_d = Ms/Vt = ${fmt(r.Ms,1)}/${p.Vt.toFixed(2)} = <b>${fmt(r.rho_d,1)} kg/m³</b></div>
+    <div>ρ_sat = (Ms + ρw·Vv)/Vt = (${fmt(r.Ms,1)} + ${d.rhow}·${fmt(r.Vv,3)})/${p.Vt.toFixed(2)} = <b>${fmt(r.rho_sat,1)} kg/m³</b></div>`;
+}
+
+function updateAll(){
+  loadPreset();
+  const p=PRESETS[$("preset").value];
+  const data={ Vt:p.Vt, Mt:Number($("Mt").value), w:Number($("w").value), rhos:Number($("rhos").value), rhow:Number($("rhow").value) };
+  const r=calcIndices(data);
+
+  const msg=$("msg"); msg.textContent="";
+  if(!r){ msg.textContent="Entradas inválidas."; return; }
+  if(r.Vs>data.Vt) msg.textContent="Atenção: Vₛ > Vₜ (verifique o preset).";
+  else if(r.Vw>r.Vv+1e-9) msg.textContent="Atenção: Vw > Vv (S > 100%).";
+  else if(!(r.n>=0&&r.n<=1)) msg.textContent="Atenção: n fora do intervalo [0,1].";
+
+  $("rho_n").textContent=fmt(r.rho_n,1);
+  $("rho_d").textContent=fmt(r.rho_d,1);
+  $("rho_sat").textContent=fmt(r.rho_sat,1);
+  $("e").textContent=fmt(r.e,3);
+  $("n_txt").textContent=(r.n*100).toFixed(1)+"%";
+  $("S_txt").textContent=(r.S*100).toFixed(1)+"%";
+  $("bar_n").style.width=clamp(r.n*100,0,100)+"%";
+  $("bar_S").style.width=clamp(r.S*100,0,100)+"%";
+
+  // SVG responsiveness
+  const svg=$("viz"), cw=svg.clientWidth||500;
+  svg.classList.toggle("tight", cw<420);
+  svg.classList.toggle("xs", cw<340);
+
+  const box={x:76,y:18,w:308,h:344};
+  const auto=$("zoomToggle").checked;
+  const Vdisp=auto?Math.max(r.Vs+r.Vv,1e-9):Math.max(data.Vt,1e-9);
+  const ratio=box.h/Vdisp;
+
+  let hS=r.Vs*ratio, hV=r.Vv*ratio, hW=Math.min(r.Vw,r.Vv)*ratio;
+  const MIN_S=(r.Vs>0?4:0), MIN_W=(r.Vw>0?3:0), MIN_A=3;
+  if(hS<MIN_S){const d=MIN_S-hS; hS+=d; hV=Math.max(0,hV-d);}
+  if(hW<MIN_W){const d=MIN_W-hW; hW+=d; hV=Math.max(0,hV-d);}
+  let hA=Math.max(hV-hW,0);
+  if(hA>0&&hA<MIN_A){const d=MIN_A-hA; hA+=d; hS=Math.max(0,hS-d);}
+
+  const yS=box.y+box.h-hS, yW=yS-hW, yA=yW-hA;
+
+  // camadas (AGORA com animação)
+  ["soilRect","waterRect","airRect"].forEach(id=>{ $(id).setAttribute("x",box.x); $(id).setAttribute("width",box.w); });
+  animateRect($("soilRect"),  yS, hS);
+  animateRect($("waterRect"), yW, hW);
+  animateRect($("airRect"),   yA, hA);
+
+  // rótulos com fallback para fora + leader
+  placeLabel("soil",  $("labelVs"), $("callVs"), box, yS, hS, `Vₛ = ${fmt(r.Vs,2)} m³`);
+  placeLabel("water", $("labelVw"), $("callVw"), box, yW, hW, (r.Vw>0?`Vw = ${fmt(r.Vw,2)} m³`:"Vw = 0 m³"));
+  const Va=Math.max(r.Vv-r.Vw,0);
+  placeLabel("air",   $("labelVa"), $("callVa"), box, yA, hA, (Va>0?`Va = ${fmt(Va,2)} m³`:"Va = 0 m³"));
+
+  // cotas SEMPRE fora, animadas
+  const xBase = box.x + box.w + 40;
+  $("dimSoil").setAttribute("x1",xBase);     $("dimSoil").setAttribute("x2",xBase);
+  $("dimWater").setAttribute("x1",xBase+14); $("dimWater").setAttribute("x2",xBase+14);
+  $("dimAir").setAttribute("x1",xBase+28);   $("dimAir").setAttribute("x2",xBase+28);
+
+  animateLine($("dimSoil"),  yS, yS+hS);
+  animateLine($("dimWater"), yW, yW+hW);
+  animateLine($("dimAir"),   yA, yA+hA);
+
+  $("dimSoilTxt").setAttribute("x",xBase);      $("dimSoilTxt").setAttribute("y",yS+hS/2+4);
+  $("dimWaterTxt").setAttribute("x",xBase+14);  $("dimWaterTxt").setAttribute("y",yW+hW/2+4);
+  $("dimAirTxt").setAttribute("x",xBase+28);    $("dimAirTxt").setAttribute("y",yA+hA/2+4);
+
+  // processo
+  renderProcess(p,data,r);
+
+  // abre/fecha accordion conforme tela
+  const det=$("procWrap");
+  if (window.matchMedia("(max-width: 560px)").matches) det.open=false; else det.open=true;
+}
+
+document.addEventListener("DOMContentLoaded",()=>{
+  const sel=$("preset");
+  [...sel.options].forEach(o=>{ if(PRESETS[o.value]) o.textContent=PRESETS[o.value].nome; });
+  updateAll();
+  addEventListener("resize", ()=>{ updateAll(); }, {passive:true});
+});
+</script>
+</body>
+</html>
